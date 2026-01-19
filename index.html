@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Les ressources de Chloé</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h1>Les ressources de Chloé</h1>
+
+  <!-- Compteur -->
+  <div id="compteur">0</div>
+
+  <!-- Popup déblocage -->
+  <div id="popup" class="hidden"></div>
+
+  <!-- Grille -->
+  <div class="grid">
+
+    <button class="btn rouge"><span class="titre">Bonjour</span><span class="seuil">0 clics</span></button>
+    <button class="btn bleu"><span class="titre">Du balais</span><span class="seuil">5 clics</span></button>
+
+    <button class="btn jaune"><span class="titre">Je te vois</span><span class="seuil">10 clics</span></button>
+    <button class="btn vert"><span class="titre">Joie</span><span class="seuil">15 clics</span></button>
+
+    <button class="btn orange"><span class="titre">L'archouma</span><span class="seuil">20 clics</span></button>
+    <button class="btn rose"><span class="titre">La passe</span><span class="seuil">30 clics</span></button>
+
+    <button class="btn violet"><span class="titre">Grande saumon</span><span class="seuil">50 clics</span></button>
+    <button class="btn bleuclair"><span class="titre">Caroboobs</span><span class="seuil">100 clics</span></button>
+
+    <button class="btn rouge"><span class="titre">Femelle</span><span class="seuil">150 clics</span></button>
+    <button class="btn bleu"><span class="titre">Ça va toi ?</span><span class="seuil">200 clics</span></button>
+
+    <button class="btn jaune"><span class="titre">Pou de pubis</span><span class="seuil">250 clics</span></button>
+    <button class="btn vert"><span class="titre">Chatounette</span><span class="seuil">300 clics</span></button>
+
+    <button class="btn orange"><span class="titre">Les produits laitiers</span><span class="seuil">350 clics</span></button>
+    <button class="btn rose"><span class="titre">Labubu</span><span class="seuil">400 clics</span></button>
+
+    <button class="btn violet"><span class="titre">Cri du coeur</span><span class="seuil">500 clics</span></button>
+    <button class="btn bleuclair"><span class="titre">Grand'ma</span><span class="seuil">600 clics</span></button>
+
+    <button class="btn rouge"><span class="titre">Très grande dame</span><span class="seuil">700 clics</span></button>
+    <button class="btn bleu"><span class="titre">Laly</span><span class="seuil">800 clics</span></button>
+
+    <button class="btn jaune"><span class="titre">Excellent</span><span class="seuil">900 clics</span></button>
+    <button class="btn vert"><span class="titre">J'ai honte</span><span class="seuil">1000 clics</span></button>
+
+    <button class="btn orange"><span class="titre">pointe flex</span><span class="seuil">1100 clics</span></button>
+    <button class="btn rose"><span class="titre">inspection du costume</span><span class="seuil">1200 clics</span></button>
+
+    <button class="btn violet"><span class="titre">Miaaou</span><span class="seuil">1300 clics</span></button>
+    <button class="btn bleuclair"><span class="titre">Muy mimi</span><span class="seuil">1400 clics</span></button>
+
+    <button class="btn rouge"><span class="titre">Polluxe</span><span class="seuil">1500 clics</span></button>
+    <button class="btn bleu"><span class="titre">Ça vit sous l'eau</span><span class="seuil">1600 clics</span></button>
+
+    <button class="btn jaune"><span class="titre">Serpenta</span><span class="seuil">1700 clics</span></button>
+    <button class="btn vert"><span class="titre">Petite berceuse</span><span class="seuil">1800 clics</span></button>
+
+    <button class="btn orange"><span class="titre">Guez</span><span class="seuil">2000 clics</span></button>
+    <button class="btn decoratif"><span class="titre">gros bisous ma vie,<br>joyeux noël :)</span></button>
+
+  </div>
+
+  <script>
+    const boutons = document.querySelectorAll(".btn:not(.decoratif)");
+    const compteur = document.getElementById("compteur");
+    const popup = document.getElementById("popup");
+
+    const titres = [...boutons].map(b => b.querySelector(".titre").textContent);
+    const seuils = [
+      0,5,10,15,20,30,50,100,150,200,
+      250,300,350,400,500,600,700,800,900,1000,
+      1100,1200,1300,1400,1500,1600,1700,1800,2000
+    ];
+
+    let totalClics = 0;
+    let audioEnCours = null;
+    const debloques = Array(boutons.length).fill(false);
+
+    function texteMasque(mot) {
+      if (mot.length <= 1) return mot;
+      return mot[0] + "x".repeat(mot.length - 1);
+    }
+
+    function showPopup(nom) {
+      popup.textContent = `Bravo ! Tu as débloqué ${nom}`;
+      popup.classList.remove("hidden");
+      setTimeout(() => popup.classList.add("hidden"), 6000);
+    }
+
+    function updateBoutons() {
+      boutons.forEach((b, i) => {
+        const titreEl = b.querySelector(".titre");
+
+        if (totalClics >= seuils[i]) {
+          if (!debloques[i]) {
+            debloques[i] = true;
+            if (i !== 0) showPopup(titres[i]);
+          }
+          b.classList.remove("locked");
+          titreEl.textContent = titres[i];
+        } else {
+          b.classList.add("locked");
+          titreEl.textContent = texteMasque(titres[i]);
+        }
+      });
+    }
+
+    updateBoutons();
+
+    boutons.forEach((bouton, index) => {
+      const audio = new Audio(index === 0 ? "son.mp3" : `son${index}.mp3`);
+
+      bouton.addEventListener("click", () => {
+        if (totalClics < seuils[index]) return;
+
+        if (audioEnCours) {
+          audioEnCours.pause();
+          audioEnCours.currentTime = 0;
+        }
+
+        audioEnCours = audio;
+        audio.play();
+
+        totalClics++;
+        compteur.textContent = totalClics;
+        updateBoutons();
+      });
+
+      audio.addEventListener("ended", () => audioEnCours = null);
+    });
+  </script>
+
+</body>
+</html>
